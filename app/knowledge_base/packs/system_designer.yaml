@@ -1,0 +1,140 @@
+role: system_designer
+display_name: "System Designer / Architect"
+version: v1
+description: "System architecture, scalability, distributed systems design"
+
+competencies:
+  - id: technical_depth
+    definition: "Depth in distributed systems primitives and tradeoffs"
+    rubric:
+      1: "Knows buzzwords only"
+      2: "Names patterns but no integration story"
+      3: "Explains a working design with tradeoffs"
+      4: "Reasons about consistency, partitioning, failure modes"
+      5: "First-principles thinking on CAP, consensus, replication, sharding"
+
+  - id: system_design
+    definition: "End-to-end architecture design with constraints"
+    rubric:
+      1: "No structured approach"
+      2: "Names components but no constraints-driven choices"
+      3: "Reasonable decomposition with some justification"
+      4: "Clear component boundaries, data flow, capacity estimates"
+      5: "Drives from requirements -> SLOs -> architecture; iterates with constraints"
+
+  - id: debugging_rigor
+    definition: "Diagnoses architectural problems systematically"
+    rubric:
+      1: "No method"
+      2: "Patches symptoms"
+      3: "Forms hypothesis with some evidence"
+      4: "Systematic isolation using metrics and traces"
+      5: "Finds true root cause, addresses architectural issue, not just symptom"
+
+  - id: ownership
+    definition: "Drives architectural decisions and migrations"
+    rubric:
+      1: "Defers to others"
+      2: "Owns small designs only"
+      3: "Owns component-level designs"
+      4: "Owns system-level designs and rollout"
+      5: "Sets architectural direction across teams"
+
+  - id: communication
+    definition: "Communicates designs and tradeoffs across audiences"
+    rubric:
+      1: "Cannot articulate tradeoffs"
+      2: "Technical but rambling"
+      3: "Structured with prompting"
+      4: "Clear, structured, adapts to audience"
+      5: "Persuasive, leads design discussions, documents decisions"
+
+question_bank:
+  easy:
+    - id: q_load_balancer
+      competency: technical_depth
+      prompt: "What does a load balancer do, and what algorithms can it use to distribute traffic?"
+      expected_answer_points:
+        - "Distributes traffic across servers"
+        - "Round-robin, least connections, weighted, IP hash"
+        - "Health checking"
+        - "L4 vs L7 distinction"
+      red_flags: ["Cannot name any algorithm", "Confuses with reverse proxy entirely"]
+      followups:
+        - "How would you handle a sticky session requirement?"
+
+    - id: q_basic_caching
+      competency: system_design
+      prompt: "Where would you add caching in a typical web app, and why?"
+      expected_answer_points:
+        - "CDN for static assets"
+        - "App-level cache (Redis/memcached) for hot data"
+        - "DB query cache"
+        - "Browser cache"
+        - "Tradeoff: cache invalidation"
+      red_flags: ["Just says 'add Redis everywhere'"]
+      followups:
+        - "How do you know when caching is making things worse?"
+
+  medium:
+    - id: q_message_queue
+      competency: system_design
+      prompt: "Design a notification system that delivers email, SMS, and push notifications to millions of users."
+      expected_answer_points:
+        - "Queue-based architecture (Kafka, SQS, RabbitMQ)"
+        - "Separate workers per channel for isolation"
+        - "Retry logic with backoff"
+        - "Dead letter queues for failures"
+        - "Rate limiting per channel/user"
+        - "Idempotency"
+      red_flags: ["No queue", "No retry strategy"]
+      followups:
+        - "What happens if the SMS provider is down for 2 hours?"
+        - "How do you prevent duplicate notifications?"
+
+    - id: q_db_sharding
+      competency: technical_depth
+      prompt: "Walk me through how you'd shard a user database. What's your sharding key and why?"
+      expected_answer_points:
+        - "Sharding by user_id (consistent hashing)"
+        - "Tradeoff: query patterns that cross shards"
+        - "Rebalancing strategy"
+        - "Hot shard problem"
+      red_flags: ["No consideration of cross-shard queries", "Picks created_at as shard key"]
+      followups:
+        - "What if you need to query all users in a region?"
+
+  advanced:
+    - id: q_distributed_lock
+      competency: technical_depth
+      prompt: "Design a distributed lock service for coordinating microservices. What are the failure modes?"
+      expected_answer_points:
+        - "Consensus mechanism (Raft, Paxos, or external like Redlock/Zookeeper)"
+        - "Lock expiry / TTL"
+        - "Network partition handling"
+        - "Fencing tokens to prevent split-brain"
+        - "Tradeoff: latency vs safety"
+      red_flags: ["Suggests 'just use Redis SETNX' without addressing failure modes"]
+      followups:
+        - "What's the Redlock controversy and where do you stand?"
+
+    - id: q_design_twitter
+      competency: system_design
+      prompt: "Design Twitter's timeline. Walk me through reads, writes, and how you handle celebrity users."
+      expected_answer_points:
+        - "Fan-out on write vs fan-out on read tradeoff"
+        - "Hybrid: fan-out on write for normal users, fan-out on read for celebrities"
+        - "Capacity estimates (reads/writes per second)"
+        - "Caching strategy"
+        - "Async processing"
+        - "Database choice with reasoning"
+      red_flags: ["No mention of celebrity fan-out problem", "No capacity estimates"]
+      followups:
+        - "How does your design change at 100x scale?"
+        - "Where would your architecture break first?"
+
+generic_fallback_questions:
+  - prompt: "Walk me through the most complex system you've designed. What were the constraints?"
+    competency: system_design
+  - prompt: "Tell me about a design decision you'd make differently in hindsight."
+    competency: ownership

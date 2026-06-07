@@ -1,0 +1,135 @@
+role: machine_learning_engineer
+display_name: "Machine Learning Engineer"
+version: v1
+description: "ML model development, training, deployment, MLOps"
+
+competencies:
+  - id: technical_depth
+    definition: "Depth in ML algorithms, training, evaluation, and theory"
+    rubric:
+      1: "Knows library APIs only"
+      2: "Picks models by trial and error"
+      3: "Explains model choice with some reasoning"
+      4: "Clear tradeoffs across model families, evaluation metrics, training dynamics"
+      5: "First-principles reasoning about bias-variance, regularization, optimization"
+
+  - id: system_design
+    definition: "Designs ML systems: data pipelines, training, serving"
+    rubric:
+      1: "Notebook-only thinking"
+      2: "Wires components together; no monitoring"
+      3: "Basic pipeline with eval"
+      4: "Feature store, training pipeline, serving with monitoring"
+      5: "End-to-end MLOps with drift detection, A/B, rollback, retraining triggers"
+
+  - id: debugging_rigor
+    definition: "Diagnoses model and data issues systematically"
+    rubric:
+      1: "Random hyperparameter tuning"
+      2: "Tries things without diagnosis"
+      3: "Examines metrics, forms hypothesis"
+      4: "Uses learning curves, error analysis, data slicing"
+      5: "Distinguishes data, model, eval, and deployment issues; finds true cause"
+
+  - id: ownership
+    definition: "Drives ML projects from problem framing to prod impact"
+    rubric:
+      1: "Trains models on assigned datasets only"
+      2: "Owns model training but not deployment"
+      3: "Owns deployment but not monitoring"
+      4: "Owns full lifecycle including retraining"
+      5: "Owns business metric; iterates model based on prod impact"
+
+  - id: communication
+    definition: "Communicates model behavior and tradeoffs"
+    rubric:
+      1: "Talks about metrics in isolation"
+      2: "Cannot explain to non-ML audience"
+      3: "Adapts with prompting"
+      4: "Clear, calibrated, honest about model limitations"
+      5: "Frames ML choices in business terms; manages expectations well"
+
+question_bank:
+  easy:
+    - id: q_overfitting
+      competency: technical_depth
+      prompt: "What is overfitting and how do you detect and prevent it?"
+      expected_answer_points:
+        - "Model memorizes training data, fails on unseen"
+        - "Detect via train/val gap"
+        - "Prevent: more data, regularization, simpler model, dropout, early stopping"
+      red_flags: ["Cannot define it", "Says 'just use a bigger model'"]
+      followups:
+        - "When would high train/val gap be acceptable?"
+
+    - id: q_metrics
+      competency: technical_depth
+      prompt: "When would you use F1 score instead of accuracy?"
+      expected_answer_points:
+        - "Imbalanced classes"
+        - "Accuracy misleading when one class dominates"
+        - "F1 balances precision and recall"
+        - "Gives example use case"
+      red_flags: ["Cannot give a concrete example"]
+      followups:
+        - "When is F1 a bad choice?"
+
+  medium:
+    - id: q_train_test_leak
+      competency: debugging_rigor
+      prompt: "Your model gets 95% on validation but 60% in production. Walk me through how you'd diagnose this."
+      expected_answer_points:
+        - "Suspect data leakage in validation split"
+        - "Check distribution drift between val and prod"
+        - "Check feature availability at inference time"
+        - "Check label definition consistency"
+      red_flags: ["Suggests just retraining", "No mention of leakage"]
+      followups:
+        - "How would you prevent this in your next project?"
+
+    - id: q_feature_pipeline
+      competency: system_design
+      prompt: "Design the data pipeline for a recommendation model that retrains daily."
+      expected_answer_points:
+        - "Data ingestion + validation"
+        - "Feature computation (batch + online consistency)"
+        - "Training trigger + experiment tracking"
+        - "Eval gate before deployment"
+        - "Monitoring for drift"
+      red_flags: ["No mention of train-serve skew", "No eval gate"]
+      followups:
+        - "How do you handle the feature computed offline being unavailable online?"
+
+  advanced:
+    - id: q_a_b_test
+      competency: ownership
+      prompt: "You've trained a new model with better offline metrics. How do you ship it to production responsibly?"
+      expected_answer_points:
+        - "Shadow mode first (run alongside, compare)"
+        - "A/B test with small percentage"
+        - "Define business metric upfront, not just model metric"
+        - "Statistical significance"
+        - "Rollback plan if metrics drop"
+        - "Monitor for distribution shift in cohorts"
+      red_flags: ["Just deploys to 100%", "No business metric tied to it"]
+      followups:
+        - "What if A/B shows no significant difference?"
+
+    - id: q_drift_detection
+      competency: system_design
+      prompt: "Design a drift detection system for a production ML model. What signals do you monitor and how do you act?"
+      expected_answer_points:
+        - "Input distribution drift (KS test, PSI)"
+        - "Prediction distribution drift"
+        - "Performance drift (when ground truth lags)"
+        - "Alert thresholds with low false positive rate"
+        - "Automated retraining trigger vs human review"
+      red_flags: ["Monitors only accuracy", "No alerting strategy"]
+      followups:
+        - "How do you handle drift when ground truth arrives weeks later?"
+
+generic_fallback_questions:
+  - prompt: "Tell me about an ML project where the model worked great offline but failed in production."
+    competency: debugging_rigor
+  - prompt: "How do you decide when a problem actually needs ML vs simpler rules?"
+    competency: technical_depth

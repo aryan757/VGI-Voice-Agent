@@ -1,0 +1,179 @@
+role: ai_engineer
+display_name: "AI Engineer"
+version: v1
+description: "LLM systems, RAG, agents, prompt engineering, model deployment"
+
+competencies:
+  - id: technical_depth
+    definition: "Depth in LLMs, embeddings, retrieval, prompting, evaluation"
+    rubric:
+      1: "Treats LLMs as black boxes; cannot explain mechanism"
+      2: "Knows API surface but not internals or failure modes"
+      3: "Explains RAG / agents at component level with some tradeoff awareness"
+      4: "Clear tradeoffs across embedding models, chunking, retrievers, rerankers"
+      5: "Reasons from first principles about latency, cost, eval, drift, prompt brittleness"
+
+  - id: system_design
+    definition: "Designs production AI systems with eval, monitoring, fallback"
+    rubric:
+      1: "Wires API calls together, no consideration of failure"
+      2: "Builds a working prototype but no eval or monitoring"
+      3: "Includes basic eval and retry logic"
+      4: "Designs eval harness, monitors drift, plans for graceful degradation"
+      5: "Treats LLM as unreliable component; designs around it with caches, fallbacks, guardrails"
+
+  - id: ownership
+    definition: "Drives AI features end-to-end, owns the model's behavior in prod"
+    rubric:
+      1: "Builds a demo, hands off"
+      2: "Owns prototype but not production"
+      3: "Owns deployment and basic monitoring"
+      4: "Owns eval, monitoring, iteration based on prod feedback"
+      5: "Owns business outcome; iterates on prompts, retrieval, models based on real metrics"
+
+  - id: debugging_rigor
+    definition: "Diagnoses non-deterministic LLM failures systematically"
+    rubric:
+      1: "Re-runs and hopes; blames the model"
+      2: "Tries prompt tweaks randomly"
+      3: "Isolates: is it retrieval, prompt, or model?"
+      4: "Uses traces, eval datasets, systematic prompt experiments"
+      5: "Builds repro harness, A/B tests prompt changes, measures impact on real metrics"
+
+  - id: communication
+    definition: "Explains AI tradeoffs to non-AI stakeholders"
+    rubric:
+      1: "Hypes or hedges; no concrete claims"
+      2: "Technical but inaccessible"
+      3: "Adapts with prompting"
+      4: "Sets realistic expectations, explains tradeoffs clearly"
+      5: "Reframes problems for stakeholders; calibrates confidence honestly"
+
+question_bank:
+  easy:
+    - id: q_prompt_basics
+      competency: technical_depth
+      prompt: "What makes a good prompt for an LLM? Give me an example of a bad prompt and how you'd improve it."
+      expected_answer_points:
+        - "Clear instructions, not ambiguous"
+        - "Examples (few-shot) where appropriate"
+        - "Explicit output format"
+        - "Concrete bad-to-good example"
+      red_flags: ["Cannot give a concrete example", "Thinks longer = better"]
+      followups:
+        - "How would you test if your prompt is robust?"
+
+    - id: q_rag_basics
+      competency: technical_depth
+      prompt: "Explain what RAG is and why you'd use it instead of just calling an LLM directly."
+      expected_answer_points:
+        - "Retrieval + generation; injects relevant context"
+        - "Solves: knowledge cutoff, hallucination, domain specificity"
+        - "Mentions vector search / embeddings"
+        - "Tradeoff vs fine-tuning (cost, freshness, control)"
+      red_flags: ["Confuses RAG with fine-tuning", "Cannot explain when NOT to use RAG"]
+      followups:
+        - "When would RAG actually hurt your output quality?"
+
+    - id: q_hallucination
+      competency: ownership
+      prompt: "How do you handle hallucinations in an LLM-powered feature you've built?"
+      expected_answer_points:
+        - "Defines hallucination concretely"
+        - "Grounding via retrieval or citations"
+        - "Validation / structured output"
+        - "User-facing safeguards (confidence display, escape hatches)"
+      red_flags: ["Says 'use a better model' without other measures", "No detection strategy"]
+      followups:
+        - "How do you measure hallucination rate in production?"
+
+  medium:
+    - id: q_rag_chunking
+      competency: technical_depth
+      prompt: "You're building a RAG system over 10,000 internal docs. Walk me through your chunking and retrieval strategy."
+      expected_answer_points:
+        - "Chunking strategy with reasoning (fixed size vs semantic)"
+        - "Chunk overlap and why"
+        - "Embedding model choice"
+        - "Top-k retrieval + reranker"
+        - "Evaluation strategy (retrieval recall, not just LLM output)"
+      red_flags: ["Just picks default chunk size", "No mention of retrieval evaluation"]
+      followups:
+        - "How would you handle queries that need information from multiple docs?"
+        - "What would you change if half your docs were tables and code?"
+
+    - id: q_agent_design
+      competency: system_design
+      prompt: "Design an agent that helps engineers query their ML training pipeline in natural language. What tools, memory, and reasoning loop would you give it?"
+      expected_answer_points:
+        - "ReAct or similar reasoning loop"
+        - "Tool list with clear schemas"
+        - "Memory: short-term (conversation) + long-term (facts)"
+        - "Error handling when tools fail"
+        - "Guardrails on destructive actions"
+      red_flags: ["No mention of error handling", "Gives the agent unbounded actions"]
+      followups:
+        - "How do you keep the agent from going in circles?"
+        - "Where would you put a human in the loop?"
+
+    - id: q_eval_design
+      competency: debugging_rigor
+      prompt: "Your LLM feature shipped last month. Quality has dropped this week. How do you find out why?"
+      expected_answer_points:
+        - "Check for drift in inputs (new query patterns)"
+        - "Check for drift in retrieval results"
+        - "Check for model / API changes (provider-side)"
+        - "Use eval dataset to bisect"
+        - "Sample real failures, categorize"
+      red_flags: ["Just retunes the prompt", "No mention of eval dataset"]
+      followups:
+        - "How would you have caught this earlier?"
+
+  advanced:
+    - id: q_production_llm_arch
+      competency: system_design
+      prompt: "Design a production LLM service that handles 1000 QPS with strict latency SLAs and a tight budget. What's your architecture?"
+      expected_answer_points:
+        - "Caching layers (semantic cache, exact match)"
+        - "Model routing: small model first, escalate to big model"
+        - "Batching where possible"
+        - "Streaming responses for perceived latency"
+        - "Fallback when API errors or latency spikes"
+        - "Cost monitoring per request"
+      red_flags: ["No caching strategy", "Doesn't address cost"]
+      followups:
+        - "How would you measure semantic cache hit quality vs just hit rate?"
+        - "Where's the biggest hidden cost in your design?"
+
+    - id: q_eval_at_scale
+      competency: technical_depth
+      prompt: "How do you evaluate an LLM-powered product where there's no clear right answer? Walk me through your approach."
+      expected_answer_points:
+        - "Decomposes 'quality' into measurable dimensions"
+        - "Uses LLM-as-judge with care (bias, eval drift)"
+        - "Human review on sampled subset"
+        - "Online metrics (user feedback, task completion)"
+        - "Regression dataset that grows with bug reports"
+      red_flags: ["Just relies on LLM-as-judge", "No human in the loop"]
+      followups:
+        - "How do you stop LLM-as-judge from preferring its own model's outputs?"
+
+    - id: q_finetune_decision
+      competency: ownership
+      prompt: "When do you fine-tune vs prompt vs RAG? Tell me about a real decision you made."
+      expected_answer_points:
+        - "Clear framework: prompt first, RAG for knowledge, fine-tune for behavior/format/cost"
+        - "Concrete real example with tradeoffs they weighed"
+        - "Mentions data requirements for fine-tuning"
+        - "Mentions ongoing maintenance cost"
+      red_flags: ["Always picks one without context", "Vague on the example"]
+      followups:
+        - "What would have changed your decision?"
+
+generic_fallback_questions:
+  - prompt: "Tell me about the LLM system you're most proud of building. What was hard?"
+    competency: technical_depth
+  - prompt: "Walk me through a time an LLM in production failed in a way you didn't expect."
+    competency: debugging_rigor
+  - prompt: "How do you decide what 'good enough' looks like for an AI feature?"
+    competency: ownership

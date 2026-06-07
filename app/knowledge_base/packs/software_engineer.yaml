@@ -1,0 +1,181 @@
+role: software_engineer
+display_name: "Software Engineer"
+version: v1
+description: "General-purpose backend / full-stack software engineering"
+
+competencies:
+  - id: technical_depth
+    definition: "Knowledge of programming languages, frameworks, and core CS concepts"
+    rubric:
+      1: "Knows syntax only; cannot explain mechanism or tradeoffs"
+      2: "Names tools but vague on when/why to use them"
+      3: "Explains a working design with some tradeoff awareness"
+      4: "Clear tradeoffs, identifies >=1 failure mode, uses concrete examples"
+      5: "First-principles reasoning, anticipates edge cases unprompted, discusses cost/scale"
+
+  - id: system_design
+    definition: "Ability to design components and reason about system architecture"
+    rubric:
+      1: "Cannot decompose a problem; jumps to code"
+      2: "Names components but no integration story"
+      3: "Reasonable decomposition with some justification"
+      4: "Clear component boundaries, data flow, and tradeoffs"
+      5: "Considers scalability, failure modes, monitoring, and evolution from the start"
+
+  - id: debugging_rigor
+    definition: "Systematic approach to diagnosing problems"
+    rubric:
+      1: "Random guess-and-check"
+      2: "Checks logs but no hypothesis"
+      3: "Forms hypothesis, uses some signals to confirm"
+      4: "Systematic hypothesis -> evidence loop, isolates with metrics, verifies fix"
+      5: "Above plus prevention (alerts, tests, runbooks), finds true root cause"
+
+  - id: ownership
+    definition: "Drives features end-to-end, takes responsibility for outcomes"
+    rubric:
+      1: "Waits for assignments, no ownership signals"
+      2: "Owns assigned tickets only"
+      3: "Owns a feature, coordinates with one or two stakeholders"
+      4: "Owns delivery including testing, rollout, monitoring"
+      5: "Sets technical direction, mentors others, owns business outcome not just delivery"
+
+  - id: communication
+    definition: "Explains technical decisions clearly to varied audiences"
+    rubric:
+      1: "Jargon-heavy, no structure"
+      2: "Can explain to engineers but not stakeholders"
+      3: "Adapts to audience with prompting"
+      4: "Clear, structured, adapts naturally to listener"
+      5: "Persuasive, anticipates questions, can disagree constructively"
+
+question_bank:
+  easy:
+    - id: q_basic_oop
+      competency: technical_depth
+      prompt: "What is the difference between an interface and an abstract class? Give a use case for each."
+      expected_answer_points:
+        - "Interface defines a contract, no state"
+        - "Abstract class can have state and partial implementation"
+        - "Use interface when you need multiple inheritance of behavior"
+        - "Use abstract class when sharing code across related classes"
+      red_flags: ["Says they're the same", "Cannot give a concrete use case"]
+      followups:
+        - "Why might a language prefer composition over inheritance entirely?"
+        - "When would you use neither and just go with functions?"
+
+    - id: q_basic_rest
+      competency: system_design
+      prompt: "Walk me through what happens when you submit a form on a web page."
+      expected_answer_points:
+        - "Browser sends HTTP POST request"
+        - "Server processes and returns response"
+        - "Status codes indicate success or error"
+        - "Some mention of validation, headers, or session handling"
+      red_flags: ["No mention of HTTP at all", "Confused about client vs server"]
+      followups:
+        - "How would you handle the form failing partway through submission?"
+
+    - id: q_basic_debug
+      competency: debugging_rigor
+      prompt: "A user reports a button on your app isn't working. Walk me through how you'd investigate."
+      expected_answer_points:
+        - "Reproduce the bug first"
+        - "Check browser console / network tab"
+        - "Check server logs"
+        - "Form a hypothesis before changing code"
+      red_flags: ["Starts changing code immediately", "Asks them to clear cache without investigating"]
+      followups:
+        - "What if it only fails for some users?"
+
+  medium:
+    - id: q_db_indexing
+      competency: technical_depth
+      prompt: "You have a slow query on a 10M-row table. Walk me through how you'd diagnose and fix it."
+      expected_answer_points:
+        - "Use EXPLAIN to see the query plan"
+        - "Identify if a full table scan is happening"
+        - "Consider adding an index on filtered/joined columns"
+        - "Mention tradeoff: indexes slow writes"
+        - "Consider query rewriting before indexing"
+      red_flags: ["Just says 'add an index'", "Doesn't mention EXPLAIN or query plan"]
+      followups:
+        - "What if adding the index makes other queries slower?"
+        - "How would you measure the improvement?"
+
+    - id: q_api_design
+      competency: system_design
+      prompt: "Design a REST API for a simple bookmark service: users can save URLs with tags and search them."
+      expected_answer_points:
+        - "Resource modeling: /bookmarks, /tags"
+        - "HTTP verbs mapped correctly (POST create, GET read)"
+        - "Auth mentioned (per-user isolation)"
+        - "Search endpoint with query params"
+        - "Pagination for list endpoints"
+      red_flags: ["No mention of auth", "Uses GET to modify state"]
+      followups:
+        - "How would you handle bulk operations efficiently?"
+        - "Where would you cache?"
+
+    - id: q_concurrent_bug
+      competency: debugging_rigor
+      prompt: "Two users update the same record simultaneously and one update gets lost. How do you find and fix this?"
+      expected_answer_points:
+        - "Identifies it as a race condition"
+        - "Suggests optimistic or pessimistic locking"
+        - "Mentions version columns or timestamps"
+        - "Discusses tradeoffs (lock contention vs retry overhead)"
+      red_flags: ["Suggests 'just retry the write'", "Doesn't recognize the concurrency angle"]
+      followups:
+        - "How would you reproduce this reliably in a test?"
+
+  advanced:
+    - id: q_distributed_consistency
+      competency: technical_depth
+      prompt: "You're designing a system that needs both high availability and consistency. How do you think about the tradeoffs?"
+      expected_answer_points:
+        - "References CAP theorem accurately"
+        - "Acknowledges you cannot have all three under partition"
+        - "Names consistency models: strong, eventual, causal"
+        - "Gives a concrete example of when to pick each"
+        - "Discusses operational implications (read-after-write, monitoring)"
+      red_flags: ["Says CAP means 'pick 2 of 3' without nuance", "Cannot name any consistency model"]
+      followups:
+        - "When would eventual consistency hurt your users in a way they'd notice?"
+        - "How would you migrate from eventual to strong consistency on a live system?"
+
+    - id: q_scaling_arch
+      competency: system_design
+      prompt: "Walk me through scaling a single-server web app to handle 10x more traffic."
+      expected_answer_points:
+        - "Identifies the bottleneck systematically (CPU, DB, network)"
+        - "Vertical vs horizontal scaling tradeoffs"
+        - "Caching layers (CDN, app cache, DB cache)"
+        - "DB read replicas / sharding"
+        - "Stateless app servers for horizontal scaling"
+        - "Monitoring + load testing to verify"
+      red_flags: ["Throws every tool at it without diagnosis", "Forgets the database"]
+      followups:
+        - "What would you measure to know you've actually solved the bottleneck?"
+        - "Where would you draw the line on premature optimization?"
+
+    - id: q_prod_outage
+      competency: debugging_rigor
+      prompt: "Tell me about the hardest production incident you've personally debugged. Walk me through how you found the root cause."
+      expected_answer_points:
+        - "Sets the scene (system, symptoms, blast radius)"
+        - "Forms hypothesis based on signals (logs, metrics, traces)"
+        - "Iterates: rejects hypotheses with evidence"
+        - "Reaches a true root cause, not just a patch"
+        - "Mentions prevention (alerts, tests, postmortem actions)"
+      red_flags: ["Vague on the technical details", "Solution is unrelated to the root cause"]
+      followups:
+        - "What would you have monitored differently to catch it earlier?"
+
+generic_fallback_questions:
+  - prompt: "Tell me about a technical decision you made recently that you'd defend, even though some teammates disagreed."
+    competency: ownership
+  - prompt: "Walk me through a system you've worked on end-to-end. Where were the hard parts?"
+    competency: technical_depth
+  - prompt: "How do you explain a complex technical concept to a non-technical stakeholder? Give me an example."
+    competency: communication
