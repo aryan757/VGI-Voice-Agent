@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"from app.main import app; print\\('OK — app imports, routes:', [r.path for r in app.routes if hasattr\\(r, 'path'\\)]\\)\")"
+    ]
+  }
+}
