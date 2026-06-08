@@ -54,3 +54,58 @@ JUDGE_PROMPT = ChatPromptTemplate.from_messages([
     ("system", JUDGE_SYSTEM_PROMPT),
     ("human", JUDGE_HUMAN_TEMPLATE),
 ])
+
+
+# ── Dynamic follow-up generation prompt ─────────────────────────────
+
+FOLLOWUP_SYSTEM_PROMPT = """\
+You are an expert technical interviewer conducting a live interview.
+
+The candidate just gave a weak answer. Your job is to generate ONE targeted \
+follow-up question that:
+
+1. Acknowledges what the candidate DID say (don't ignore their answer)
+2. Gently steers them toward the specific points they MISSED
+3. Hints at the direction of the answer without giving it away
+4. Feels like a natural conversational follow-up, not a new question
+5. Is concise — one or two sentences maximum
+
+## Rules
+- Do NOT repeat the original question
+- Do NOT ask something completely unrelated to what was missed
+- Do NOT be condescending or make the candidate feel bad
+- DO reference something specific from their answer to build on
+- DO target the most important missed point (not all of them)
+
+Return ONLY the follow-up question text. No quotes, no preamble, no explanation.
+"""
+
+FOLLOWUP_HUMAN_TEMPLATE = """\
+## Original question asked
+{question_prompt}
+
+## Key points the answer should have covered
+{expected_points}
+
+## What the candidate actually said
+{candidate_answer}
+
+## Points they covered
+{matched_points}
+
+## Points they missed
+{missed_points}
+
+## Red flags found in their answer
+{red_flags}
+
+---
+
+Generate one follow-up question that gently steers them toward the most \
+important thing they missed. Return ONLY the question text.
+"""
+
+FOLLOWUP_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", FOLLOWUP_SYSTEM_PROMPT),
+    ("human", FOLLOWUP_HUMAN_TEMPLATE),
+])

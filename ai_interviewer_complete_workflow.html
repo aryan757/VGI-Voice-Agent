@@ -1,0 +1,325 @@
+
+<style>
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+*{box-sizing:border-box}
+.wrap{padding:8px 0 24px;font-size:14px;color:var(--color-text-primary)}
+.top-nav{display:flex;gap:0;border-radius:var(--border-radius-md);overflow:hidden;border:0.5px solid var(--color-border-tertiary);margin-bottom:20px}
+.tn{flex:1;padding:9px 6px;text-align:center;font-size:11px;font-weight:500;cursor:pointer;color:var(--color-text-tertiary);background:var(--color-background-secondary);border-right:0.5px solid var(--color-border-tertiary);transition:all .15s;line-height:1.3}
+.tn:last-child{border-right:none}
+.tn.on{background:var(--color-background-primary);color:var(--color-text-primary)}
+.tn .ni{display:block;font-size:15px;font-weight:500;margin-bottom:1px}
+.page{display:none}
+.page.on{display:block}
+
+.hero{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:20px;margin-bottom:16px;border:0.5px solid var(--color-border-tertiary)}
+.hero-title{font-size:18px;font-weight:500;margin-bottom:6px}
+.hero-sub{font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+
+.phase-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.phase-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;cursor:pointer;transition:border-color .15s}
+.phase-card:hover{border-color:var(--color-border-primary)}
+.phase-card .pc-icon{font-size:20px;margin-bottom:6px;color:var(--color-text-secondary)}
+.phase-card .pc-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.phase-card .pc-sub{font-size:12px;color:var(--color-text-secondary);line-height:1.4}
+.phase-card .pc-badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:500;margin-top:6px}
+
+.flow-list{display:flex;flex-direction:column;gap:6px;margin:14px 0}
+.fl{display:flex;gap:12px;align-items:flex-start;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px}
+.fl-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;margin-top:1px}
+.fl-num.purple{background:var(--color-background-info);color:var(--color-text-info)}
+.fl-num.teal{background:var(--color-background-success);color:var(--color-text-success)}
+.fl-num.amber{background:var(--color-background-warning);color:var(--color-text-warning)}
+.fl-body{flex:1}
+.fl-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.fl-sub{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.fl-arrow{text-align:center;color:var(--color-text-tertiary);font-size:14px;margin:-2px 0}
+
+.info-box{padding:10px 14px;border-radius:var(--border-radius-md);font-size:12px;line-height:1.6;margin:10px 0;border-left:3px solid;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0}
+.ib-info{background:var(--color-background-info);border-color:var(--color-border-info);color:var(--color-text-info)}
+.ib-warn{background:var(--color-background-warning);border-color:var(--color-border-warning);color:var(--color-text-warning)}
+.ib-success{background:var(--color-background-success);border-color:var(--color-border-success);color:var(--color-text-success)}
+.ib-danger{background:var(--color-background-danger);border-color:var(--color-border-danger);color:var(--color-text-danger)}
+
+.code{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 14px;font-family:monospace;font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-all;color:var(--color-text-primary);margin:8px 0}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.col-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.col-head{padding:8px 14px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.col-head.good{background:var(--color-background-success);color:var(--color-text-success)}
+.col-head.bad{background:var(--color-background-danger);color:var(--color-text-danger)}
+.col-body{padding:12px 14px;font-size:12px;color:var(--color-text-secondary);line-height:1.6}
+.col-body b{color:var(--color-text-primary);font-weight:500}
+
+.score-demo{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;margin:10px 0}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.score-num{font-size:24px;font-weight:500}
+.score-num.high{color:var(--color-text-success)}
+.score-num.low{color:var(--color-text-danger)}
+.score-bar{flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.score-fill{height:100%;border-radius:4px;transition:width .4s}
+.fill-high{background:var(--color-background-success);border:1.5px solid var(--color-border-success)}
+.fill-low{background:var(--color-background-danger);border:1.5px solid var(--color-border-danger)}
+.score-label{font-size:11px;font-weight:500}
+
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500;margin:2px}
+.tag-p{background:var(--color-background-info);color:var(--color-text-info)}
+.tag-g{background:var(--color-background-success);color:var(--color-text-success)}
+.tag-r{background:var(--color-background-danger);color:var(--color-text-danger)}
+.tag-a{background:var(--color-background-warning);color:var(--color-text-warning)}
+
+.file-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.file-item{display:flex;align-items:center;gap:8px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 10px;font-size:12px}
+.file-item i{font-size:16px;color:var(--color-text-secondary)}
+.fi-name{font-weight:500;color:var(--color-text-primary)}
+.fi-role{font-size:11px;color:var(--color-text-tertiary)}
+
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:14px;border-top:0.5px solid var(--color-border-tertiary)}
+.nb{padding:7px 18px;font-size:13px;border-radius:var(--border-radius-md);cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)}
+.nb:disabled{opacity:.35;cursor:default}
+.nb.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.pi{font-size:12px;color:var(--color-text-tertiary)}
+
+.timeline{margin:16px 0;border-left:2px solid var(--color-border-tertiary);padding-left:18px}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-dot{position:absolute;left:-24px;top:2px;width:12px;height:12px;border-radius:50%;border:2px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.tl-dot.purple{background:var(--color-background-info);border-color:var(--color-border-info)}
+.tl-dot.teal{background:var(--color-background-success);border-color:var(--color-border-success)}
+.tl-dot.amber{background:var(--color-background-warning);border-color:var(--color-border-warning)}
+.tl-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--color-text-tertiary);margin-bottom:3px}
+.tl-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.tl-sub{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+</style>
+
+<h2 class="sr-only">Complete AI Voice Interviewer workflow — interactive walkthrough covering all phases, APIs, and use cases</h2>
+<div class="wrap">
+
+<div class="top-nav">
+  <div class="tn on" onclick="go(0)"><span class="ni">1</span>Overview</div>
+  <div class="tn" onclick="go(1)"><span class="ni">2</span>Blueprint</div>
+  <div class="tn" onclick="go(2)"><span class="ni">3</span>KB + AI match</div>
+  <div class="tn" onclick="go(3)"><span class="ni">4</span>Questions</div>
+  <div class="tn" onclick="go(4)"><span class="ni">5</span>Scoring</div>
+  <div class="tn" onclick="go(5)"><span class="ni">6</span>Follow-ups</div>
+  <div class="tn" onclick="go(6)"><span class="ni">7</span>Full flow</div>
+</div>
+
+<div class="page on" id="pg0">
+  <div class="hero">
+    <div class="hero-title">AI Voice Interviewer — what it does</div>
+    <div class="hero-sub">A three-stage API that turns a resume + recruiter requirements into a live, scored, adaptive interview. No human needed to run the interview — only to make the final hiring decision.</div>
+  </div>
+  <div class="phase-row">
+    <div class="phase-card" onclick="go(1)">
+      <div class="pc-icon"><i class="ti ti-file-description" aria-hidden="true"></i></div>
+      <div class="pc-title">Stage 1 — Blueprint</div>
+      <div class="pc-sub">Resume + job requirements → structured interview plan with topics, scripts, and 10 questions</div>
+      <span class="pc-badge tag-p">POST /blueprint/generate</span>
+    </div>
+    <div class="phase-card" onclick="go(3)">
+      <div class="pc-icon"><i class="ti ti-list" aria-hidden="true"></i></div>
+      <div class="pc-title">Stage 2 — Questions</div>
+      <div class="pc-sub">Extract the flat question list from a plan. Voice agent iterates through these one by one.</div>
+      <span class="pc-badge tag-g">POST /questions/from-plan</span>
+    </div>
+    <div class="phase-card" onclick="go(4)">
+      <div class="pc-icon"><i class="ti ti-stars" aria-hidden="true"></i></div>
+      <div class="pc-title">Stage 3 — Score</div>
+      <div class="pc-sub">Submit an answer → LLM judges it 1–5 → fires a dynamic follow-up if score &lt; 3.5</div>
+      <span class="pc-badge tag-a">POST /answers/score</span>
+    </div>
+  </div>
+  <div class="info-box ib-info"><i class="ti ti-bulb" aria-hidden="true"></i> <b>The key insight:</b> every API is stateless. The client holds the state (the plan, the current question) and passes it back each time. Nothing is stored server-side during the interview.</div>
+  <div class="info-box ib-success"><i class="ti ti-switch" aria-hidden="true"></i> <b>One env variable switches providers:</b> set <code>ACTIVE_MODEL=claude</code> or <code>openai</code> or <code>huggingface</code>. All three APIs use the same provider automatically.</div>
+</div>
+
+<div class="page" id="pg1">
+  <div class="hero">
+    <div class="hero-title">Stage 1 — Blueprint generator</div>
+    <div class="hero-sub">The recruiter fills a Postman form once. The system reads the resume, finds the right knowledge base, and asks the LLM to produce a complete structured interview plan.</div>
+  </div>
+  <div class="flow-list">
+    <div class="fl"><div class="fl-num purple">1</div><div class="fl-body"><div class="fl-title">Recruiter sends multipart/form-data</div><div class="fl-sub">resume file (PDF/DOCX/TXT) + job_title + target_level + competencies (JSON) + must_haves (JSON) + expectations</div></div></div>
+    <div class="fl-arrow">↓</div>
+    <div class="fl"><div class="fl-num purple">2</div><div class="fl-body"><div class="fl-title">api/v1/blueprint.py validates</div><div class="fl-sub">Parses JSON strings (competencies, must_haves), builds BlueprintRequest. Returns 422 if anything is malformed — before touching the LLM.</div></div></div>
+    <div class="fl-arrow">↓</div>
+    <div class="fl"><div class="fl-num purple">3</div><div class="fl-body"><div class="fl-title">resume_parser.py extracts text</div><div class="fl-sub">pypdf for PDF · python-docx for DOCX · plain decode for TXT. Returns raw plain text — the LLM does the semantic understanding.</div></div></div>
+    <div class="fl-arrow">↓</div>
+    <div class="fl"><div class="fl-num purple">4</div><div class="fl-body"><div class="fl-title">knowledge_base/loader.py finds the YAML pack</div><div class="fl-sub">Keyword match first (free) → alias table → fuzzy → word overlap. If all fail → AI classifier reads job title + resume and picks the best matching role.</div></div></div>
+    <div class="fl-arrow">↓</div>
+    <div class="fl"><div class="fl-num purple">5</div><div class="fl-body"><div class="fl-title">LLM generates the InterviewPlan</div><div class="fl-sub">System prompt + recruiter inputs + YAML pack (as text) + resume → GPT-4o / Claude produces structured JSON with topics, scripts, and 10 questions distributed by competency weight.</div></div></div>
+    <div class="fl-arrow">↓</div>
+    <div class="fl"><div class="fl-num purple">6</div><div class="fl-body"><div class="fl-title">200 OK — InterviewPlan JSON returned</div><div class="fl-sub">Contains role, target_level, opening_script, resume_profile (claims c1–c5, anomalies), topics[], questions[], closing_script. Save the full response.</div></div></div>
+  </div>
+  <div class="info-box ib-warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i> <b>Most common error:</b> resume field shows a warning triangle in Postman = file not attached. Re-select the file. Rename it if it has spaces (e.g. <code>mohammed_resume.pdf</code>).</div>
+</div>
+
+<div class="page" id="pg2">
+  <div class="hero">
+    <div class="hero-title">Stage 1 detail — knowledge base + AI matching</div>
+    <div class="hero-sub">The knowledge base is 4 YAML domain packs. The AI matcher ensures the right pack loads even when the recruiter types a vague job title.</div>
+  </div>
+  <div class="file-list">
+    <div class="file-item"><i class="ti ti-file-code" aria-hidden="true"></i><div><div class="fi-name">software_engineer.yaml</div><div class="fi-role">OOP, DB indexing, system design, concurrency</div></div></div>
+    <div class="file-item"><i class="ti ti-file-code" aria-hidden="true"></i><div><div class="fi-name">ai_engineer.yaml</div><div class="fi-role">RAG, LLM eval, agents, fine-tuning decisions</div></div></div>
+    <div class="file-item"><i class="ti ti-file-code" aria-hidden="true"></i><div><div class="fi-name">system_designer.yaml</div><div class="fi-role">Distributed systems, CAP, sharding, load balancing</div></div></div>
+    <div class="file-item"><i class="ti ti-file-code" aria-hidden="true"></i><div><div class="fi-name">machine_learning_engineer.yaml</div><div class="fi-role">Overfitting, train-test leak, drift detection, A/B</div></div></div>
+  </div>
+  <div class="info-box ib-info">Each YAML has: competency rubrics (1–5 scale) · question bank (easy/medium/advanced) · expected answer points · red flags · generic fallbacks</div>
+  <div style="font-size:13px;font-weight:500;margin:14px 0 8px">How role matching works (Phase 3)</div>
+  <div class="flow-list">
+    <div class="fl"><div class="fl-num teal">1</div><div class="fl-body"><div class="fl-title">Alias table (instant)</div><div class="fl-sub">"developer" → software_engineer · "ml_engineer" → machine_learning_engineer · "llm_engineer" → ai_engineer · 30+ mappings</div></div></div>
+    <div class="fl-arrow">↓ if no match</div>
+    <div class="fl"><div class="fl-num teal">2</div><div class="fl-body"><div class="fl-title">Substring + word overlap (instant)</div><div class="fl-sub">"backend engineer" → "engineer" overlaps "software_engineer" → match. "AI guy" → no overlap → falls through.</div></div></div>
+    <div class="fl-arrow">↓ if still no match</div>
+    <div class="fl"><div class="fl-num teal">3</div><div class="fl-body"><div class="fl-title">AI classifier (one small LLM call)</div><div class="fl-sub">Sees job title + first 500 chars of resume. "AI guy" + [LangChain, RAG, PyTorch] → returns "ai_engineer". "coder" + [Java, Spring, OMS] → returns "software_engineer".</div></div></div>
+    <div class="fl-arrow">↓ if still nothing</div>
+    <div class="fl"><div class="fl-num teal">4</div><div class="fl-body"><div class="fl-title">No pack → LLM uses general knowledge</div><div class="fl-sub">Not an error. The plan still generates — just without YAML questions or rubrics. Questions are less targeted.</div></div></div>
+  </div>
+  <div class="two-col">
+    <div class="col-card"><div class="col-head good">Title matched by AI</div><div class="col-body"><b>"coder"</b> + Mohammed's resume (Java, Spring, MySQL, OMS) → AI returns <b>"software_engineer"</b> → software_engineer.yaml loads. Questions about OMS state machines, concurrent updates, REST design.</div></div>
+    <div class="col-card"><div class="col-head bad">Title matched by AI (different)</div><div class="col-body"><b>"coder"</b> + Aryan's resume (LangChain, RAG, PyTorch, LLM fine-tuning) → AI returns <b>"ai_engineer"</b> → ai_engineer.yaml loads. Questions about RAG chunking, eval design, agent memory.</div></div>
+  </div>
+  <div class="info-box ib-success"><i class="ti ti-check" aria-hidden="true"></i> Same vague job title, different pack — because the AI reads the resume, not just the title.</div>
+</div>
+
+<div class="page" id="pg3">
+  <div class="hero">
+    <div class="hero-title">Stage 2 — questions API</div>
+    <div class="hero-sub">Takes the full InterviewPlan from Stage 1 and returns just the flat question list. The voice agent iterates through these one by one during the live interview.</div>
+  </div>
+  <div class="info-box ib-warn"><i class="ti ti-alert-triangle" aria-hidden="true"></i> <b>Most common mistake:</b> pasting the plan JSON directly. You must wrap it: <code>{"plan": { ...entire plan here... }}</code></div>
+  <div style="font-size:13px;font-weight:500;margin:14px 0 6px">How questions are distributed</div>
+  <div class="code">Competencies:  technical_depth=0.30  system_design=0.25
+               debugging_rigor=0.25  ownership=0.10  communication=0.10
+Total: 10 questions
+
+Distribution (largest-remainder method):
+  technical_depth  → 0.30 × 10 = 3.0  → 3 questions
+  system_design    → 0.25 × 10 = 2.5  → 3 questions  (gets remainder)
+  debugging_rigor  → 0.25 × 10 = 2.5  → 3 questions  (gets remainder)
+  ownership        → 0.10 × 10 = 1.0  → 1 question
+  communication    → 0.10 × 10 = 1.0  → 1 question
+                                  Total: 11 → adjusted → 10 ✓</div>
+  <div style="font-size:13px;font-weight:500;margin:14px 0 6px">Level → difficulty mapping</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <span class="tag tag-g">junior → easy questions</span>
+    <span class="tag tag-p">mid → medium questions</span>
+    <span class="tag tag-a">senior → advanced questions</span>
+    <span class="tag tag-a">staff → advanced questions</span>
+  </div>
+  <div style="font-size:13px;font-weight:500;margin:14px 0 6px">What a question object looks like</div>
+  <div class="code">{
+  "id": "q1",
+  "competency": "technical_depth",
+  "weight": 0.30,
+  "difficulty": "medium",
+  "prompt": "You work on Myntra OMS [c1]. Walk me through the order state machine — what states exist, what triggers transitions, and what happens if an update fails mid-flight.",
+  "expected_answer_points": [
+    "State machine with defined transitions",
+    "Idempotent updates",
+    "Failure handling and compensation",
+    "Concurrency on simultaneous updates"
+  ],
+  "red_flags": ["No failure handling", "No mention of concurrent updates"],
+  "followups": ["(reference only — dynamic follow-ups generated live)"],
+  "resume_hook": "c1"
+}</div>
+  <div class="info-box ib-success"><i class="ti ti-check" aria-hidden="true"></i> <code>resume_hook: "c1"</code> means this question is anchored to a specific claim from Mohammed's resume. The prompt references his actual OMS work, not a generic example.</div>
+</div>
+
+<div class="page" id="pg4">
+  <div class="hero">
+    <div class="hero-title">Stage 3 — answer scoring</div>
+    <div class="hero-sub">LLM-as-judge scores every candidate answer on a 1–5 rubric. If the score is below 3.5 (70%), a dynamic follow-up is generated. Fully stateless — send the full question object each time.</div>
+  </div>
+  <div style="font-size:13px;font-weight:500;margin:0 0 8px">Scoring rubric (universal 1.0–5.0)</div>
+  <div class="flow-list">
+    <div class="fl"><div class="fl-num" style="background:var(--color-background-danger);color:var(--color-text-danger)">1</div><div class="fl-body"><div class="fl-title">Score 1.0 — wrong or missing</div><div class="fl-sub">"Just add an index" with no diagnosis, no EXPLAIN, no awareness of tradeoffs.</div></div></div>
+    <div class="fl"><div class="fl-num" style="background:var(--color-background-danger);color:var(--color-text-danger)">2</div><div class="fl-body"><div class="fl-title">Score 2.0 — names concepts, can't explain</div><div class="fl-sub">"I'd use EXPLAIN and add an index." — correct words, no mechanism or tradeoffs.</div></div></div>
+    <div class="fl"><div class="fl-num amber">3</div><div class="fl-body"><div class="fl-title">Score 3.0 — working understanding, missing depth</div><div class="fl-sub">Mentions EXPLAIN, finds the scan, adds index — but no write-side tradeoffs, no query rewriting.</div></div></div>
+    <div class="fl"><div class="fl-num teal">4</div><div class="fl-body"><div class="fl-title">Score 4.0 — clear, accurate, concrete examples</div><div class="fl-sub">Full diagnosis, concrete fix, acknowledges write overhead. Real example from Myntra OMS.</div></div></div>
+    <div class="fl"><div class="fl-num teal">5</div><div class="fl-body"><div class="fl-title">Score 5.0 — volunteers tradeoffs unprompted</div><div class="fl-sub">Above + query rewriting before indexing, benchmark before/after, mentions specific index types.</div></div></div>
+  </div>
+  <div class="two-col" style="margin-top:14px">
+    <div class="score-demo">
+      <div class="score-row"><span class="score-num high">4.5</span><div class="score-bar"><div class="score-fill fill-high" style="width:90%"></div></div><span class="score-label" style="color:var(--color-text-success)">90%</span></div>
+      <div style="font-size:12px;font-weight:500;margin-bottom:4px">Strong answer</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">4.5 ≥ 3.5 → <b>needs_followup: false</b>. Move to next question.</div>
+    </div>
+    <div class="score-demo">
+      <div class="score-row"><span class="score-num low">1.5</span><div class="score-bar"><div class="score-fill fill-low" style="width:30%"></div></div><span class="score-label" style="color:var(--color-text-danger)">30%</span></div>
+      <div style="font-size:12px;font-weight:500;margin-bottom:4px">Weak answer</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">1.5 &lt; 3.5 → <b>needs_followup: true</b>. Dynamic follow-up generated.</div>
+    </div>
+  </div>
+  <div class="info-box ib-info"><i class="ti ti-info-circle" aria-hidden="true"></i> <b>Why 3.5?</b> 3.5 / 5.0 = 70%. Configurable via <code>SCORE_THRESHOLD</code> in config.py. Follow-up budget: max 2 per question (configurable via <code>MAX_FOLLOWUPS_PER_QUESTION</code>).</div>
+</div>
+
+<div class="page" id="pg5">
+  <div class="hero">
+    <div class="hero-title">Stage 3 detail — dynamic follow-ups (Phase 3)</div>
+    <div class="hero-sub">When a score is weak, a second LLM call generates a contextual follow-up based on what the candidate actually said and what they specifically missed. Not a predefined string.</div>
+  </div>
+  <div class="two-col">
+    <div class="col-card"><div class="col-head bad">Old approach (static YAML)</div><div class="col-body">Candidate says "just add an index"<br><br>Follow-up fires: <b>"How would you handle a query needing info from 5 different documents?"</b><br><br>This is completely unrelated to what they said. Feels robotic.</div></div>
+    <div class="col-card"><div class="col-head good">New approach (dynamic)</div><div class="col-body">Candidate says "just add an index"<br><br>LLM sees: they said "add an index" · missed: EXPLAIN, diagnosis, write tradeoffs<br><br>Generates: <b>"You mentioned adding an index — before jumping there, how would you first figure out what's actually making the query slow?"</b></div></div>
+  </div>
+  <div style="font-size:13px;font-weight:500;margin:14px 0 8px">What the follow-up generator sees</div>
+  <div class="flow-list">
+    <div class="fl"><div class="fl-num amber">→</div><div class="fl-body"><div class="fl-title">Original question text</div><div class="fl-sub">The exact question that was asked</div></div></div>
+    <div class="fl"><div class="fl-num amber">→</div><div class="fl-body"><div class="fl-title">Expected answer points</div><div class="fl-sub">All the things a good answer covers</div></div></div>
+    <div class="fl"><div class="fl-num amber">→</div><div class="fl-body"><div class="fl-title">What the candidate actually said</div><div class="fl-sub">Verbatim candidate_answer</div></div></div>
+    <div class="fl"><div class="fl-num amber">→</div><div class="fl-body"><div class="fl-title">Matched + missed points</div><div class="fl-sub">From the judge's output — specific gaps identified</div></div></div>
+    <div class="fl"><div class="fl-num amber">→</div><div class="fl-body"><div class="fl-title">Red flags triggered</div><div class="fl-sub">Bad signals found in their answer</div></div></div>
+  </div>
+  <div style="font-size:13px;font-weight:500;margin:14px 0 8px">Rules the follow-up generator follows</div>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <div style="display:flex;gap:8px;font-size:12px;align-items:flex-start"><span class="tag tag-g">must</span><span>Reference something specific from their answer — not a generic probe</span></div>
+    <div style="display:flex;gap:8px;font-size:12px;align-items:flex-start"><span class="tag tag-g">must</span><span>Target the most important missed point — not all of them</span></div>
+    <div style="display:flex;gap:8px;font-size:12px;align-items:flex-start"><span class="tag tag-g">must</span><span>Feel like a natural conversational follow-up</span></div>
+    <div style="display:flex;gap:8px;font-size:12px;align-items:flex-start"><span class="tag tag-r">never</span><span>Repeat the original question</span></div>
+    <div style="display:flex;gap:8px;font-size:12px;align-items:flex-start"><span class="tag tag-r">never</span><span>Ask something unrelated to what was missed</span></div>
+    <div style="display:flex;gap:8px;font-size:12px;align-items:flex-start"><span class="tag tag-r">never</span><span>Be condescending or make the candidate feel bad</span></div>
+  </div>
+  <div class="info-box ib-success"><i class="ti ti-check" aria-hidden="true"></i> Max follow-ups is still capped. After <code>MAX_FOLLOWUPS_PER_QUESTION</code> attempts, <code>needs_followup</code> is always <code>false</code> — budget exhausted, move to next question regardless of score.</div>
+</div>
+
+<div class="page" id="pg6">
+  <div class="hero">
+    <div class="hero-title">Complete end-to-end flow — Mohammed's interview</div>
+    <div class="hero-sub">Real example using Mohammed's resume (Myntra OMS team, Java/Spring/MySQL) with the good fill (mid level, 5 competencies). Follow the timeline from Postman to scored answer.</div>
+  </div>
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-dot purple"></div><div class="tl-label">Step 0</div><div class="tl-title">Health check</div><div class="tl-sub">GET /health → confirms server running, active_model="openai", YAML roles loaded, score_threshold=3.5</div></div>
+    <div class="tl-item"><div class="tl-dot purple"></div><div class="tl-label">Step 1 — Blueprint API</div><div class="tl-title">POST /blueprint/generate</div><div class="tl-sub">Upload mohammed_resume.pdf (no spaces in filename) · job_title="Software Engineer" · target_level="mid" · 5 competencies with weights summing to 1.0 · "Software Engineer" → exact match → software_engineer.yaml loads · LLM reads YAML + resume + recruiter inputs → generates plan with 10 medium-difficulty questions anchored to OMS [c1] and Morgan Stanley [c2] · Save the full JSON response</div></div>
+    <div class="tl-item"><div class="tl-dot purple"></div><div class="tl-label">Step 2 — Questions API</div><div class="tl-title">POST /questions/from-plan</div><div class="tl-sub">Body: {"plan": {... paste step 1 response here ...}} · Returns: {total: 10, questions: [...]} · 3 technical_depth + 3 debugging_rigor + 2 system_design + 1 ownership + 1 communication</div></div>
+    <div class="tl-item"><div class="tl-dot teal"></div><div class="tl-label">Step 3 — Score q1 (strong answer)</div><div class="tl-title">POST /answers/score · followup_index: null</div><div class="tl-sub">Question: slow query on 10M rows. Mohammed answers: "Run EXPLAIN, found full table scan on user_id+created_at, rewrote query before adding composite index, tested write impact since our OMS has high insert throughput." · Score: 4.5/5 (90%) · needs_followup: false · Move to q2</div></div>
+    <div class="tl-item"><div class="tl-dot amber"></div><div class="tl-label">Step 4 — Score q2 (weak answer)</div><div class="tl-title">POST /answers/score · followup_index: null</div><div class="tl-sub">Question: two users update same order simultaneously — what prevents data loss? Mohammed answers: "I'd retry the write." · Score: 1.0/5 · Red flag: "suggests just retry — misses race condition entirely" · needs_followup: true · Dynamic follow-up: "You mentioned retrying — but if two requests arrive at the exact same millisecond, what stops both from reading the old value before either writes the new one?"</div></div>
+    <div class="tl-item"><div class="tl-dot amber"></div><div class="tl-label">Step 5 — Score follow-up answer</div><div class="tl-title">POST /answers/score · followup_index: 0</div><div class="tl-sub">Mohammed answers: "Oh right, I'd need a lock or a version column — check-and-compare before writing." · Score: 3.0/5 · Still &lt; 3.5 · Dynamic follow-up 2: "Good — now with a version column, walk me through what exact SQL you'd write to make that check atomic." · followup_index: 1 returned</div></div>
+    <div class="tl-item"><div class="tl-dot teal"></div><div class="tl-label">Step 6 — Final follow-up</div><div class="tl-title">POST /answers/score · followup_index: 1</div><div class="tl-sub">Mohammed answers with an optimistic locking SQL example. Score: 3.5/5 — just at threshold. needs_followup: false because followup_index 1 = MAX_FOLLOWUPS_PER_QUESTION. Budget exhausted. Move to q3 regardless.</div></div>
+    <div class="tl-item"><div class="tl-dot teal"></div><div class="tl-label">End of interview</div><div class="tl-title">Repeat steps 3–6 for all 10 questions</div><div class="tl-sub">Recruiter reviews the scored transcript. Advisory recommendation generated. Human makes the final decision.</div></div>
+  </div>
+  <div class="info-box ib-info"><i class="ti ti-info-circle" aria-hidden="true"></i> The entire interview is just one call to /blueprint/generate and then repeated calls to /answers/score. The /questions/from-plan call is optional — the questions array is already inside the plan from step 1.</div>
+</div>
+
+<div class="nav-row">
+  <button class="nb" id="btnPrev" onclick="nav(-1)" disabled>← Back</button>
+  <span class="pi" id="pgInfo">Page 1 of 7</span>
+  <button class="nb primary" id="btnNext" onclick="nav(1)">Next →</button>
+</div>
+</div>
+
+<script>
+let cur=0,tot=7;
+function go(n){
+  document.getElementById('pg'+cur).classList.remove('on');
+  document.querySelectorAll('.tn')[cur].classList.remove('on');
+  cur=n;
+  document.getElementById('pg'+cur).classList.add('on');
+  document.querySelectorAll('.tn')[cur].classList.add('on');
+  document.getElementById('btnPrev').disabled=cur===0;
+  document.getElementById('btnNext').disabled=cur===tot-1;
+  document.getElementById('pgInfo').textContent='Page '+(cur+1)+' of '+tot;
+}
+function nav(d){go(Math.max(0,Math.min(tot-1,cur+d)));}
+</script>

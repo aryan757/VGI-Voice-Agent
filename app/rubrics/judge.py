@@ -101,3 +101,93 @@ def score_answer(
         "red_flags": "\n".join(f"- {r}" for r in red_flags) if red_flags else "None specified",
         "candidate_answer": candidate_answer,
     })
+
+
+def _get_followup_llm():
+    """
+    Build a followup-generation LLM. Same provider as the judge.
+    Returns a chain that produces a plain string (the follow-up question).
+    """
+    from app.rubrics.prompts import FOLLOWUP_PROMPT
+
+    provider = settings.ACTIVE_MODEL.lower()
+
+    if provider == "claude":
+        from langchain_anthropic import ChatAnthropic
+        llm = ChatAnthropic(
+            model=settings.CLAUDE_MODEL,
+            api_key=settings.ANTHROPIC_API_KEY,
+            temperature=0.3,  # slight creativity for natural follow-ups
+            max_tokens=200,
+        )
+        return FOLLOWUP_PROMPT | llm
+
+    if provider == "openai":
+        from langchain_openai import ChatOpenAI
+        llm = ChatOpenAI(
+            model=settings.OPENAI_MODEL,
+            api_key=settings.OPENAI_API_KEY,
+            temperature=0.3,
+            max_tokens=200,
+        )
+        return FOLLOWUP_PROMPT | llm
+
+    if provider == "huggingface":
+        from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+        from langchain_core.messages import SystemMessage, HumanMessage
+        from app.rubrics.prompts import FOLLOWUP_SYSTEM_PROMPT, FOLLOWUP_HUMAN_TEMPLATE
+
+        endpoint = HuggingFaceEndpoint(
+            repo_id=settings.HUGGINGFACE_MODEL,
+            huggingfacehub_api_token=settings.HUGGINGFACE_API_TOKEN,
+            max_new_tokens=200,
+            temperature=0.3,
+            task="text-generation",
+        )
+        llm = ChatHuggingFace(llm=endpoint)
+
+        class HFFollowupWrapper:
+            def invoke(self, vars):
+                msgs = [
+                    SystemMessage(content=FOLLOWUP_SYSTEM_PROMPT),
+                    HumanMessage(content=FOLLOWUP_HUMAN_TEMPLATE.format(**vars)),
+                ]
+                resp = llm.invoke(msgs)
+                return resp.content.strip().strip('"').strip("'")
+
+        return HFFollowupWrapper()
+
+    raise ValueError(f"Unknown ACTIVE_MODEL='{provider}'")
+
+
+def generate_dynamic_followup(
+    question_prompt: str,
+    expected_points: List[str],
+    candidate_answer: str,
+    matched_points: List[str],
+    missed_points: List[str],
+    red_flags: List[str],
+) -> str:
+    """
+    Generate a context-aware follow-up question based on the candidate's
+    actual answer and what they missed.
+
+    Returns the follow-up question as a plain string.
+    """
+    chain = _get_followup_llm()
+
+    result = chain.invoke({
+        "question_prompt": question_prompt,
+        "expected_points": "\n".join(f"- {p}" for p in expected_points),
+        "candidate_answer": candidate_answer,
+        "matched_points": "\n".join(f"- {p}" for p in matched_points) if matched_points else "None",
+        "missed_points": "\n".join(f"- {p}" for p in missed_points) if missed_points else "None",
+        "red_flags": "\n".join(f"- {r}" for r in red_flags) if red_flags else "None",
+    })
+
+    # For Claude/OpenAI, result is an AIMessage object
+    if hasattr(result, 'content'):
+        return result.content.strip().strip('"').strip("'")
+
+    # For HuggingFace wrapper, result is already a string
+    return str(result).strip().strip('"').strip("'")

@@ -452,6 +452,14 @@ curl -X POST http://localhost:8000/api/v1/answers/score \
   → `needs_followup: true`, and `next_followup` / `next_followup_index` tell you what to ask
   next. Send the next answer back with that `followup_index`.
 
+> **Dynamic follow-ups (Phase 3):** `next_followup` is now **generated live** by an extra
+> LLM call (same provider as the judge) that sees the original question, the expected
+> points, the candidate's actual answer, and exactly what they matched/missed. It produces
+> a targeted follow-up that references what the candidate said and steers them toward their
+> specific gap — instead of returning a canned string. The static `followups` array in the
+> `Question`/YAML packs is **no longer used at runtime** (it remains as reference material
+> for pack authors). If generation fails, the response simply continues without a follow-up.
+
 Level → difficulty mapping is fixed: `junior→easy`, `mid→medium`, `senior/staff→advanced`.
 
 ---
@@ -495,12 +503,26 @@ curl -s -X POST http://localhost:8000/api/v1/answers/score \
 `app/knowledge_base/packs/*.yaml` holds one domain pack per role — competencies, scoring
 rubrics, and a question bank at easy/medium/advanced difficulty, plus generic fallbacks.
 
-- `loader.py:load_pack()` normalizes a free-text `job_title` (strips seniority prefixes,
-  fuzzy-matches `SUPPORTED_ROLES`) and caches results in memory.
+- `loader.py:load_pack()` normalizes a free-text `job_title` and resolves it to a pack,
+  caching results in memory.
 - The pack is injected into the blueprint prompt as YAML and treated as the **source of
   truth**, with recruiter inputs as refinements on top.
 - A missing pack is **not an error** — `load_pack` returns `None` and the LLM falls back
   to general knowledge.
+
+#### Role matching strategy (Phase 3)
+
+`load_pack(role, resume_text=None)` resolves a free-text title to a pack in two passes:
+
+1. **Keyword matching (free, first pass)** — strips seniority prefixes, then checks an
+   alias table (`developer → software_engineer`, `llm_engineer → ai_engineer`, …), exact
+   match, substring match, and word-overlap against `SUPPORTED_ROLES`.
+2. **AI classification (fallback)** — if keyword matching fails *and* `resume_text` is
+   available, one small, fast LLM call (`role_classifier.py`, same provider as
+   `ACTIVE_MODEL`) picks the best role from `SUPPORTED_ROLES` using the title **plus** a
+   summary of the resume to disambiguate. So `"AI guy"` + a PyTorch/LangChain resume →
+   `ai_engineer`, while `"developer"` + a Java/Spring resume → `software_engineer`. If
+   nothing fits, it returns `none` and the flow proceeds with no pack.
 
 Bundled packs:
 
@@ -536,10 +558,11 @@ app/
 │   ├── claude_model.py / openai_model.py / huggingface_model.py
 │   └── prompts.py              # shared SYSTEM/HUMAN blueprint prompts
 ├── rubrics/                    # provider abstraction (judge side)
-│   ├── judge.py                # LLM-as-judge + JudgeOutput
-│   └── prompts.py              # judge prompts
+│   ├── judge.py                # LLM-as-judge + dynamic follow-up generation
+│   └── prompts.py              # judge + follow-up prompts
 ├── knowledge_base/
-│   ├── loader.py               # role → YAML pack (normalize + cache)
+│   ├── loader.py               # role → YAML pack (keyword match + AI fallback + cache)
+│   ├── role_classifier.py      # LLM-based role classification (keyword fallback)
 │   └── packs/*.yaml            # one domain pack per role
 ├── schemas/
 │   ├── blueprint_request.py    # recruiter INPUT contract
@@ -579,10 +602,11 @@ app/
 | Import / dependency conflicts on install | Use a fresh **virtualenv** — pinned versions clash with global langchain/pydantic. |
 | Auth / 401 from the model | Missing or wrong key for the selected `ACTIVE_MODEL` in `.env`. |
 | Empty/garbled resume parsing | Confirm the file is a real PDF/DOCX/TXT; scanned-image PDFs have no extractable text. |
-| Plan ignores the knowledge base | `job_title` didn't match a `SUPPORTED_ROLES` entry — check `/health`, or pass `domain_pack`. |
+| Plan ignores the knowledge base | Keyword matching missed and the AI classifier returned `none` (or the resume had no extractable text to disambiguate). Check `/health`, pass a clearer `job_title`/`domain_pack`, or confirm the resume parses. |
 
 ---
 
-> **Specs:** `Blueprint_generator.md` (Phase 1) and `Blueprint_generator_phase2.md`
-> (Phase 2 — knowledge base, questions API, answers API) are the source of truth for
-> intended behavior. Re-read them before structural changes.
+> **Specs:** `Blueprint_generator.md` (Phase 1), `Blueprint_generator_phase2.md`
+> (Phase 2 — knowledge base, questions API, answers API), and
+> `Blueprint_generator_phase3.md` (Phase 3 — AI role matching, dynamic follow-ups) are the
+> source of truth for intended behavior. Re-read them before structural changes.
